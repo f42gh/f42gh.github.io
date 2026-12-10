@@ -3,56 +3,23 @@ layout: default
 title: f42/ew
 ---
 
-<!doctype html>
-<html lang="ja">
-    <head>
-        <meta charset="UTF-8" />
-        <title>f42/ew</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600&display=swap"
-            rel="stylesheet"
-        />
-        <link rel="stylesheet" href="/css/style.css" />
-    </head>
-    <body>
-        <div class="hero">
-            <div class="name">f42 / ew</div>
-            <div class="days">DAY <span id="days-alive"></span></div>
-        </div>
+<h2 class="label">Posts</h2>
+<ul class="posts">
+    {% for post in site.posts %}
+    {% assign day = post.date | date: "%s" | minus: 1140566400 | divided_by: 86400 %}
+    <li>
+        <a href="{{ post.url }}">
+            <span class="title">{{ post.title }}</span>
+            <span class="meta">
+                <time datetime="{{ post.date | date: '%Y-%m-%d' }}">DAY {{ day }}</time>
+                {% for tag in post.tags %}<span class="tag">{{ tag }}</span>{% endfor %}
+            </span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
 
-        <div class="posts-header">Posts</div>
-        <ul class="posts-list">
-            {% for post in site.posts %}
-            <li>
-                <div class="post-main">
-                    <a href="{{ post.url }}">{{ post.title }}</a>
-                    <div class="post-meta">
-                        <span class="date" data-date="{{ post.date | date: '%Y-%m-%d' }}"></span>
-                        {% if post.tags and post.tags.size > 0 %}
-                        <div class="tag-list">
-                            {% for tag in post.tags %}
-                            <span class="tag">{{ tag }}</span>
-                            {% endfor %}
-                        </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </li>
-            {% endfor %}
-        </ul>
-
-        <script>
-            const birthday = new Date("2006-02-22");
-            const today = new Date();
-            document.getElementById("days-alive").textContent =
-                Math.floor((today - birthday) / 86400000);
-            document.querySelectorAll(".date[data-date]").forEach(el => {
-                const d = Math.floor((new Date(el.dataset.date) - birthday) / 86400000);
-                el.textContent = "DAY " + d;
-            });
-        </script>
-    </body>
-</html>
+<script>
+    document.getElementById("days-alive").textContent =
+        Math.floor((new Date() - new Date("2006-02-22")) / 86400000);
+</script>

@@ -1,9 +1,35 @@
 /* ============================================
-   f42/ew — dark cold transparent
-   Fonts: Helvetica Neue + Noto Sans JP
+   f42/ew — DESIGN.md (f42gh/design.md) に準拠
+   モノトーン、枠線なし、影なし、角丸なし
    ============================================ */
 
-/* --- Reset & Base --- */
+:root {
+    color-scheme: light dark;
+    --fg: #222;
+    --bg: #ddd;
+    --muted: #555;
+    --muted-2: #777;
+    --raised: var(--bg);
+    /* 反転した面（--fg 色の面）の上に置く補助テキスト */
+    --muted-inv: #aaa;
+    /* コードの面。新色ではなく --bg と --fg の混色 */
+    --surface: color-mix(in srgb, var(--bg) 92%, var(--fg));
+    --ease: cubic-bezier(0.16, 1, 0.3, 1); /* easeOutExpo */
+    --header-h: 3.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --fg: #ddd;
+        --bg: #222;
+        --muted: #aaa;
+        --muted-2: #888;
+        --raised: color-mix(in srgb, var(--bg) 90%, var(--fg));
+        --muted-inv: #555;
+    }
+}
+
+/* --- Base --- */
 *,
 *::before,
 *::after {
@@ -12,369 +38,305 @@
     box-sizing: border-box;
 }
 
-:root {
-    --bg-primary: #0a0e17;
-    --bg-surface: rgba(15, 22, 36, 0.6);
-    --bg-glass: rgba(20, 30, 52, 0.35);
-    --border-glass: rgba(80, 120, 180, 0.15);
-    --text-primary: #c8d6e5;
-    --text-secondary: rgba(160, 180, 210, 0.7);
-    --text-muted: rgba(130, 155, 185, 0.45);
-    --accent: #4a8eff;
-    --accent-dim: rgba(74, 142, 255, 0.15);
-    --link: #5e9fff;
-    --link-hover: #8ab8ff;
-}
-
 html {
     font-size: 16px;
-    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    background: var(--bg);
 }
 
 body {
-    font-family: "Helvetica Neue", "Noto Sans JP", sans-serif;
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    line-height: 1.7;
-    min-height: 100vh;
-    padding: 3rem 1.5rem;
-    max-width: 640px;
-    margin: 0 auto;
-    background-image:
-        radial-gradient(
-            ellipse at 20% 0%,
-            rgba(40, 70, 130, 0.12) 0%,
-            transparent 60%
-        ),
-        radial-gradient(
-            ellipse at 80% 100%,
-            rgba(30, 50, 100, 0.08) 0%,
-            transparent 50%
-        );
-    flex-direction: column;
-    display: flex;
-}
-
-footer {
-    font-family: "helvetica neue";
-    margin-top: auto;
-}
-footer a {
-    padding: 0.4rem;
-    width: 100%;
-    background: var(--bg-glass);
-    border: 1px solid var(--border-glass);
-    border-radius: 4px;
-}
-/* --- Hero section (index) --- */
-.hero {
-    padding: 2rem 0 3rem;
-    border-bottom: 1px solid var(--border-glass);
-    margin-bottom: 3rem;
-}
-
-.hero .name {
-    font-size: 1.8rem;
-    font-weight: 300;
-    letter-spacing: 0.08em;
-    color: var(--text-primary);
-}
-
-.hero .days {
-    font-size: 0.8rem;
+    font-family: "Hiragino Sans", "Helvetica Neue", sans-serif;
     font-weight: 400;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-top: 0.5rem;
-}
-
-.hero .days span {
-    color: var(--accent);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-
-/* --- Posts list (index) --- */
-.posts-header {
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 1.2rem;
-}
-
-.posts-list {
-    list-style: none;
+    line-height: 1.7;
+    color: var(--fg);
+    background: var(--bg);
+    max-width: calc(40em + 2.5rem);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 0 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    overflow-wrap: anywhere;
 }
 
-.posts-list li {
+main {
+    flex: 1;
+    padding-bottom: 4rem;
+}
+
+:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+}
+
+/* --- Header (sticky: 現在地と戻る手段) --- */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    padding: 0.75rem 1rem;
-    background: var(--bg-glass);
-    border: 1px solid var(--border-glass);
-    border-radius: 6px;
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease;
+    align-items: center;
+    min-height: var(--header-h);
+    background: var(--bg);
+    margin-bottom: 1rem;
 }
 
-.posts-list li:hover {
-    background: rgba(25, 40, 65, 0.45);
-    border-color: rgba(80, 120, 180, 0.3);
-}
-
-.posts-list li a {
-    color: var(--link);
+.site-name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    color: var(--fg);
     text-decoration: none;
-    font-size: 0.95rem;
-    font-weight: 400;
-    transition: color 0.2s ease;
 }
 
-.posts-list li a:hover {
-    color: var(--link-hover);
-}
-
-.posts-list li .date {
-    font-size: 0.75rem;
+.days {
+    font-size: 0.875rem;
+    color: var(--muted);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
-    flex-shrink: 0;
-    margin-left: 1.5rem;
+}
+
+/* --- Footer --- */
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 1rem;
+    padding: 1rem 0 2rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+.site-footer nav {
+    display: flex;
+    margin-left: -0.5rem;
+}
+
+.site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.5rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 200ms var(--ease);
+}
+
+.site-footer a:hover {
+    color: var(--fg);
+}
+
+/* --- Meta（DAY とタグ） --- */
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75em;
+    font-size: 0.875rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+article > .meta {
+    margin-bottom: 1.5rem;
+}
+
+/* --- Index --- */
+.label {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+}
+
+.posts {
+    list-style: none;
+    padding: 0;
+    margin: 0 -1rem;
+}
+
+.posts li {
+    margin: 0;
+}
+
+.posts a {
+    display: block;
+    min-height: 44px;
+    padding: 0.75rem 1rem;
+    color: var(--fg);
+    text-decoration: none;
+    transition:
+        background-color 200ms var(--ease),
+        color 200ms var(--ease);
+}
+
+.posts .title {
+    display: block;
+}
+
+.posts .meta {
+    margin-top: 0.125rem;
+    transition: color 200ms var(--ease);
+}
+
+/* ホバーとフォーカスは反転で示す */
+.posts a:hover,
+.posts a:focus-visible {
+    background: var(--fg);
+    color: var(--bg);
+}
+
+.posts a:hover .meta,
+.posts a:focus-visible .meta {
+    color: var(--muted-inv);
 }
 
 /* ============================================
-   Post content — .md から生成される素の HTML 用
+   Post content — .md から生成される素の HTML
    ============================================ */
-h1 {
-    font-size: 1.5rem;
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    color: var(--text-primary);
-    margin: 2rem 0 1rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--border-glass);
-}
-
-h2 {
-    font-size: 1.15rem;
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    color: var(--text-primary);
-    margin: 1.8rem 0 0.8rem;
-}
-
-h3 {
-    font-size: 1rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    margin: 1.4rem 0 0.6rem;
-}
-
+h1,
+h2,
+h3,
 h4,
 h5,
 h6 {
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    margin: 1.2rem 0 0.5rem;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 2.5rem 0 0.75rem;
+}
+
+h1 {
+    font-size: 1.5rem;
+    margin-top: 0;
+}
+
+h2 {
+    font-size: 1.25rem;
+}
+
+h3,
+h4,
+h5,
+h6 {
+    font-size: 1rem;
+}
+
+article > .meta + h1,
+article > .meta + h2 {
+    margin-top: 0;
 }
 
 p {
-    margin: 0.8rem 0;
-    color: var(--text-primary);
-    line-height: 1.8;
+    margin: 1rem 0;
 }
 
 a {
-    color: var(--link);
-    text-decoration: none;
-    transition: color 0.2s ease;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
 }
 
 a:hover {
-    color: var(--link-hover);
+    text-decoration-thickness: 2px;
 }
 
 strong {
-    font-weight: 600;
-    color: #dce6f0;
+    font-weight: 700;
 }
 
 em {
-    font-style: italic;
-    color: var(--text-secondary);
+    font-style: normal;
+    color: var(--muted);
 }
 
-/* lists inside posts */
 ul,
 ol {
-    margin: 0.8rem 0;
+    margin: 1rem 0;
     padding-left: 1.5rem;
 }
 
 li {
-    margin: 0.3rem 0;
-    color: var(--text-primary);
-    line-height: 1.7;
+    margin: 0.25rem 0;
 }
 
 li::marker {
-    color: var(--text-muted);
+    color: var(--muted);
 }
 
 /* code */
+code,
+pre {
+    font-family: Menlo, monospace;
+}
+
 code {
-    font-family: "SF Mono", "Fira Code", monospace;
-    font-size: 0.85em;
-    background: var(--bg-glass);
-    border: 1px solid var(--border-glass);
-    border-radius: 4px;
-    padding: 0.15em 0.4em;
-    color: var(--accent);
+    font-size: 0.875em;
+    background: var(--surface);
+    padding: 0.1em 0.3em;
 }
 
 pre {
-    margin: 1.2rem 0;
-    padding: 1rem 1.2rem;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-glass);
-    border-radius: 6px;
+    margin: 1.5rem 0;
+    padding: 1rem;
+    background: var(--surface);
     overflow-x: auto;
+    line-height: 1.5;
+    overflow-wrap: normal;
 }
 
 pre code {
+    font-size: 0.875rem;
     background: none;
-    border: none;
     padding: 0;
-    font-size: 0.85rem;
-    color: var(--text-primary);
 }
 
-/* blockquote */
+/* blockquote: 線で囲まず、字下げと補助色で示す */
 blockquote {
-    margin: 1.2rem 0;
-    padding: 0.8rem 1.2rem;
-    border-left: 3px solid var(--accent-dim);
-    background: var(--bg-glass);
-    border-radius: 0 6px 6px 0;
-    color: var(--text-secondary);
+    margin: 1.5rem 0;
+    padding-left: 1.25rem;
+    color: var(--muted);
 }
 
 blockquote p {
-    color: var(--text-secondary);
-    margin: 0.3rem 0;
+    margin: 0.5rem 0;
 }
 
-/* hr */
 hr {
     border: none;
-    border-top: 1px solid var(--border-glass);
-    margin: 2rem 0;
+    border-top: 1px solid var(--muted-2);
+    margin: 2.5rem 0;
 }
 
-/* images */
 img {
+    display: block;
     max-width: 100%;
-    border-radius: 6px;
-    margin: 1rem 0;
+    height: auto;
+    margin: 1.5rem 0;
 }
 
-/* table */
+/* table（表示の見直しは別途。ここでは色を新しいトークンに置き換えただけ） */
 table {
     width: 100%;
     border-collapse: collapse;
-    margin: 1.2rem 0;
+    margin: 1.5rem 0;
 }
 
 th,
 td {
-    padding: 0.5rem 0.8rem;
-    border: 1px solid var(--border-glass);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--muted-2);
     text-align: left;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
 }
 
 th {
-    background: var(--bg-glass);
-    color: var(--text-secondary);
-    font-weight: 500;
+    font-weight: 700;
 }
 
-/* --- Tags --- */
-.tag {
-    display: inline-block;
-    font-size: 0.65rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: var(--accent-dim);
-    border: 1px solid rgba(74, 142, 255, 0.2);
-    border-radius: 3px;
-    padding: 0.1em 0.5em;
-}
-
-.tag-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-    margin-top: 0.3rem;
-}
-
-.post-main {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    width: 100%;
-}
-
-.post-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.3rem;
-    flex-wrap: wrap;
-}
-
-.post-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-    margin-bottom: 1.5rem;
-}
-
-/* --- Empty state --- */
-.empty {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    font-style: italic;
-}
-
-/* --- Responsive --- */
-@media (max-width: 480px) {
-    body {
-        padding: 2rem 1rem;
-    }
-
-    .hero .name {
-        font-size: 1.4rem;
-    }
-
-    .posts-list li {
-        flex-direction: column;
-        gap: 0.25rem;
-    }
-
-    .posts-list li .date {
-        margin-left: 0;
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
     }
 }
