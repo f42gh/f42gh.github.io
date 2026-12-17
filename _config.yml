@@ -1,9 +1,23 @@
 title: f42/ew
 description: f42.github.io
 markdown: kramdown
+kramdown:
+  input: GFM
+  math_engine: mathjax
 future: true
+
+collections:
+  learn:
+    output: true
+    permalink: /learn/:path/
+
 defaults:
   - scope:
       path: ""
-      values:
+    values:
       layout: default
+  - scope:
+      path: ""
+      type: "learn"
+    values:
+      layout: learn

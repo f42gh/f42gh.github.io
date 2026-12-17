@@ -4,13 +4,24 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="color-scheme" content="light dark" />
-        <title>{{ page.title | default: site.title }}</title>
+        <title>{% if page.title and page.title != site.title %}{{ page.title }} — {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
         <link rel="stylesheet" href="/css/style.css" />
+        {% if page.math %}
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+        {% endif %}
     </head>
     <body>
         <header class="site-header">
-            <a class="site-name" href="/"{% if page.url == "/" %} aria-current="page"{% endif %}>f42 / ew</a>
-            {% if page.url == "/" %}<span class="days">DAY <span id="days-alive"></span></span>{% endif %}
+            <div class="header-left">
+                <a class="site-name" href="/"{% if page.url == "/" %} aria-current="page"{% endif %}>f42 / ew</a>
+                {% if page.url == "/" %}<span class="days">DAY <span id="days-alive"></span></span>{% endif %}
+            </div>
+            <nav class="site-nav" aria-label="sections">
+                <a href="/"{% if page.url == "/" or page.layout == "post" %} aria-current="page"{% endif %}>Posts</a>
+                <a href="/learn/"{% if page.url contains "/learn" %} aria-current="page"{% endif %}>Learn</a>
+            </nav>
         </header>
         <main>
             {{ content }}
@@ -20,7 +31,7 @@
                 <a href="https://github.com/f42gh">GitHub</a>
                 <a href="https://twitter.com/f42tw">Twitter</a>
             </nav>
-            {% if page.layout == "post" %}<small>&copy; {{ site.time | date: "%Y" }} Sora Maekawa</small>{% endif %}
+            {% if page.layout == "post" or page.layout == "learn" %}<small>&copy; {{ site.time | date: "%Y" }} Sora Maekawa</small>{% endif %}
         </footer>
     </body>
 </html>

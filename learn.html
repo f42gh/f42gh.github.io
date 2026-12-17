@@ -1,0 +1,104 @@
+---
+layout: default
+title: Learn
+permalink: /learn/
+---
+{% assign with_updated = site.learn | where_exp: "item", "item.updated != nil" | sort: "updated" | reverse %}
+{% assign without_updated = site.learn | where_exp: "item", "item.updated == nil" | sort: "path" | reverse %}
+{% assign notes = with_updated | concat: without_updated %}
+
+{% assign raw_folders = notes | map: "folder" | compact | sort | uniq %}
+{% assign folders = "" | split: "" %}
+{% for f in raw_folders %}
+    {% if f != "" %}
+        {% assign folders = folders | push: f %}
+    {% endif %}
+{% endfor %}
+
+<div class="section-head">
+    <h1 class="label">Learn</h1>
+    {% if notes.size > 0 %}
+    {% assign latest = notes.first.updated | default: notes.first.date %}
+    <span class="section-stat"><span id="learn-count">{{ notes.size }}</span> notes{% if latest %} · updated {{ latest | date: "%Y-%m-%d" }}{% endif %}</span>
+    {% endif %}
+</div>
+
+{% if folders.size > 0 %}
+<div class="filters" role="toolbar" aria-label="Filter by folder">
+    <button type="button" class="filter-btn" data-folder="" aria-pressed="true">All</button>
+    {% for f in folders %}
+    <button type="button" class="filter-btn" data-folder="{{ f | escape }}" aria-pressed="false">{{ f }}</button>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if notes.size > 0 %}
+<ul class="posts" id="learn-list">
+    {% for item in notes %}
+    {% assign ref_date = item.updated | default: item.date | default: site.time %}
+    {% assign day = ref_date | date: "%s" | minus: 1140566400 | divided_by: 86400 %}
+    <li data-folder="{{ item.folder | default: '' | escape }}">
+        <a href="{{ item.url }}">
+            <span class="title">{{ item.title }}</span>
+            <span class="meta">
+                <time datetime="{{ ref_date | date: '%Y-%m-%d' }}">{{ ref_date | date: "%Y-%m-%d" }} · DAY {{ day }}</time>
+                {% if item.folder and item.folder != "" %}<span class="folder">{{ item.folder }}</span>{% endif %}
+                {% for tag in item.tags %}<span class="tag">{{ tag }}</span>{% endfor %}
+            </span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="empty-state">No study notes synced yet. Push notes under <code>learn/</code> in Seafloor to publish here.</p>
+{% endif %}
+
+{% if folders.size > 0 %}
+<script>
+    (function () {
+        var buttons = document.querySelectorAll(".filter-btn");
+        var items = document.querySelectorAll("#learn-list > li");
+        var countEl = document.getElementById("learn-count");
+
+        function applyFilter(folder) {
+            var visible = 0;
+            items.forEach(function (li) {
+                var itemFolder = li.getAttribute("data-folder") || "";
+                var match = !folder || itemFolder === folder || itemFolder.indexOf(folder + "/") === 0;
+                li.hidden = !match;
+                if (match) visible++;
+            });
+            buttons.forEach(function (btn) {
+                var active = (btn.getAttribute("data-folder") || "") === folder;
+                btn.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+            if (countEl) countEl.textContent = visible;
+        }
+
+        buttons.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                var folder = btn.getAttribute("data-folder") || "";
+                if (folder) {
+                    history.replaceState(null, "", "#" + encodeURIComponent(folder));
+                } else {
+                    history.replaceState(null, "", window.location.pathname);
+                }
+                applyFilter(folder);
+            });
+        });
+
+        function syncFromHash() {
+            var raw = window.location.hash.replace(/^#/, "");
+            var folder = raw ? decodeURIComponent(raw) : "";
+            var valid = false;
+            buttons.forEach(function (btn) {
+                if ((btn.getAttribute("data-folder") || "") === folder) valid = true;
+            });
+            applyFilter(valid ? folder : "");
+        }
+
+        window.addEventListener("hashchange", syncFromHash);
+        syncFromHash();
+    })();
+</script>
+{% endif %}

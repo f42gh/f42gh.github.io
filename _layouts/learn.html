@@ -1,0 +1,14 @@
+---
+layout: default
+---
+{% assign ref_date = page.updated | default: page.date | default: site.time %}
+{% assign day = ref_date | date: "%s" | minus: 1140566400 | divided_by: 86400 %}
+<article>
+    <div class="meta">
+        <span><a href="/learn/" class="meta-nav">learn</a>{% if page.folder and page.folder != "" %} / <a href="/learn/#{{ page.folder | uri_escape }}" class="meta-nav">{{ page.folder }}</a>{% endif %}</span>
+        <time datetime="{{ ref_date | date: '%Y-%m-%d' }}">{{ ref_date | date: '%Y-%m-%d' }} · DAY {{ day }}</time>
+        {% for tag in page.tags %}<span class="tag">{{ tag }}</span>{% endfor %}
+    </div>
+    {% if page.title %}<h1>{{ page.title }}</h1>{% endif %}
+    {{ content }}
+</article>
